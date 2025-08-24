@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кибербезопасность: Насколько ты защищён?</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <!-- Добавляем шрифт с поддержкой кириллицы -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-customfonts/0.0.4/jspdf.customfonts.min.js"></script>
+    <style>
+        /* Остальные стили остаются без изменений */
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+        
+        p {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+        
+        .btn:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-accent {
+            background: var(--accent);
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        #start-screen {
+            display: block;
+            text-align: center;
+        }
+        
+        .question {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .option {
+            padding: 15px;
+            background: var(--light);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .option:hover {
+            background: #dfe6e9;
+            border-color: var(--secondary);
+        }
+        
+        .option.selected {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .result-item {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .correct {
+            border-left: 5px solid var(--success);
+        }
+        
+        .incorrect {
+            border-left: 5px solid var(--accent);
+        }
+        
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .score-display {
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: var(--light);
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: var(--secondary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .resources {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .resource-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .resource-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .download-btn {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            background: var(--primary);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 10px 0;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+            
+            .question {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Насколько ты киберзащищён?</h1>
+            <p>Пройди тест и проверь свои знания в области кибербезопасности</p>
+        </header>
+        
+        <!-- Стартовый экран -->
+        <div id="start-screen" class="screen">
+            <h2>Готов проверить свою кибербезопасность?</h2>
+            <p>Этот тест поможет оценить, насколько хорошо ты защищаешь свои данные в интернете и какие привычки стоит улучшить.</p>
+            <p>Тест состоит из 10 вопросов с вариантами ответов. После прохождения ты получишь:</p>
+            <ul style="text-align: left; max-width: 500px; margin: 20px auto;">
+                <li>Оценку своего уровня киберзащищённости</li>
+                <li>Разбор всех ошибок с пояснениями</li>
+                <li>Полезные материалы и памятки по безопасности</li>
+            </ul>
+            <button id="start-btn" class="btn">Начать тест</button>
+        </div>
+        
+        <!-- Экран с вопросами -->
+        <div id="quiz-screen" class="screen">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div id="question-container">
+                <!-- Вопросы будут добавляться динамически -->
+            </div>
+            <div class="navigation">
+                <button id="prev-btn" class="btn">Назад</button>
+                <button id="next-btn" class="btn">Далее</button>
+            </div>
+        </div>
+        
+        <!-- Экран с результатами -->
+        <div id="results-screen" class="screen">
+            <h2>Результаты теста</h2>
+            <div class="score-display">
+                Твой уровень киберзащищённости: <span id="score"></span> из <span id="total"></span>
+            </div>
+            <div id="results-container">
+                <!-- Результаты будут добавляться динамически -->
+            </div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button id="resources-btn" class="btn btn-success">Полезные материалы</button>
+            </div>
+        </div>
+        
+        <!-- Экран с полезными материалами -->
+        <div id="resources-screen" class="screen">
+            <h2>Полезные материалы по кибербезопасности</h2>
+            <p>Сохрани эти памятки и поделись с друзьями!</p>
+            
+            <div class="resources">
+                <div class="resource-card">
+                    <h3>Памятка: Защита паролей</h3>
+                    <p>Как создавать надежные пароли и правильно их хранить</p>
+                    <div class="loading" id="loading-passwords">Генерация PDF...</div>
+                    <a href="#" class="btn download-btn" id="download-passwords">Скачать PDF</a>
+                </div>
+                
+                <div class="resource-card">
+                    <h3>Чек-лист: Безопасность в соцсетях</h3>
+                    <p>Проверь настройки приватности и избегай утечек данных</p>
+                    <div class="loading" id="loading-social">Генерация PDF...</div>
+                    <a href="#" class="btn download-btn" id="download-social">Скачать PDF</a>
+                </div>
+                
+                <div class="resource-card">
+                    <h3>Памятка: Противодействие фишингу</h3>
+                    <p>Как распознать мошеннические письма и сайты</p>
+                    <div class="loading" id="loading-phishing">Генерация PDF...</div>
+                    <a href="#" class="btn download-btn" id="download-phishing">Скачать PDF</a>
+                </div>
+
+                <div class="resource-card">
+                    <h3>Все материалы одним файлом</h3>
+                    <p>Полный комплект памяток по кибербезопасности</p>
+                    <div class="loading" id="loading-all">Генерация PDF...</div>
+                    <a href="#" class="btn download-btn" id="download-all">Скачать полный PDF</a>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <button id="restart-btn" class="btn">Пройти тест снова</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация jsPDF
+        const { jsPDF } = window.jspdf;
+
+        // Вопросы и ответы
+        const questions = [
+            {
+                question: "Как часто вы обновляете программное обеспечение на своих устройствах?",
+                options: [
+                    "Как только выходит обновление",
+                    "Через некоторое время после выхода",
+                    "Только когда перестает работать",
+                    "Никогда не обновляю"
+                ],
+                correctIndex: 0,
+                explanation: "Своевременное обновление ПО критически важно для безопасности, так как обновления часто содержат исправления уязвимостей, которые могут использовать киберпреступники."
+            },
+            {
+                question: "Как вы создаете пароли для своих учетных записей?",
+                options: [
+                    "Использую длинные сложные пароли из разных символов для каждой учетной записи",
+                    "Использую похожие пароли с небольшими вариациями для разных сервисов",
+                    "Использую один простой пароль для всех учетных записей",
+                    "Часто использую пароли типа '123456' или 'qwerty'"
+                ],
+                correctIndex: 0,
+                explanation: "Уникальные сложные пароли для каждой учетной записи — основа безопасности. Рекомендуется использовать менеджеры паролей для их хранения."
+            },
+            {
+                question: "Что вы делаете, получив письмо от банка с просьбой подтвердить данные?",
+                options: [
+                    "Перехожу на сайт банка напрямую (не по ссылке в письме) и проверяю",
+                    "Отвечаю на письмо и предоставляю запрошенную информацию",
+                    "Перехожу по ссылке в письме и ввожу свои данные",
+                    "Игнорирую все подобные письма"
+                ],
+                correctIndex: 0,
+                explanation: "Это классическая фишинговая атака. Банки никогда не запрашивают конфиденциальную информацию по email. Всегда заходите на сайт напрямую, а не по ссылкам из писем."
+            },
+            {
+                question: "Как вы используете общественный Wi-Fi?",
+                options: [
+                    "Только с включенным VPN",
+                    "Использую как обычный Wi-Fi, но не ввожу пароли",
+                    "Пользуюсь как дома: захожу в соцсети, банковские приложения",
+                    "Не пользуюсь общественным Wi-Fi вообще"
+                ],
+                correctIndex: 0,
+                explanation: "Общественные Wi-Fi сети часто не защищены. VPN шифрует ваш трафик, защищая данные от перехвата. Без VPN не следует вводить конфиденциальные данные."
+            },
+            {
+                question: "Что означает значок замка рядом с URL в браузере?",
+                options: [
+                    "Соединение с сайтом зашифровано",
+                    "Сайт абсолютно безопасен и проверен",
+                    "Сайт принадлежит официальной организации",
+                    "Это просто элемент дизайна сайта"
+                ],
+                correctIndex: 0,
+                explanation: "Замок означает, что соединение с сайтом зашифровано по протоколу HTTPS, но не гарантирует, что сайт безопасен или настоящий. Фишинговые сайты тоже могут иметь HTTPS."
+            },
+            {
+                question: "Как вы поступаете с email от неизвестных отправителей?",
+                options: [
+                    "Удаляю, не открывая",
+                    "Открываю, но не перехожу по ссылкам и не открываю вложения",
+                    "Открываю и проверяю, что внутри",
+                    "Отвечаю, чтобы узнать, кто это"
+                ],
+                correctIndex: 0,
+                explanation: "Письма от неизвестных отправителей могут содержать вредоносные вложения или ссылки. Самый безопасный подход — удалять их, не открывая."
+            },
+            {
+                question: "Как часто вы делаете резервные копии важных данных?",
+                options: [
+                    "Регулярно, по расписанию",
+                    "Только когда вспомню",
+                    "Только перед обновлением системы",
+                    "Никогда не делаю резервных копий"
+                ],
+                correctIndex: 0,
+                explanation: "Регулярное резервное копирование защищает ваши данные не только от сбоев оборудования, но и от ransomware-атак, когда злоумышленники шифруют ваши файлы и требуют выкуп."
+            },
+            {
+                question: "Что вы делаете с ненужными устройствами (телефон, жесткий диск) перед утилизацией?",
+                options: [
+                    "Полностью очищаю все данные с помощью специального ПО",
+                    "Удаляю файлы вручную или выполняю сброс к заводским настройкам",
+                    "Просто удаляю основные файлы",
+                    "Ничего не делаю, просто выбрасываю"
+                ],
+                correctIndex: 0,
+                explanation: "Простое удаление файлов или даже сброс к заводским настройкам не всегда полностью стирает данные. Специальное ПО для затирания данных гарантирует, что информация не сможет быть восстановлена."
+            },
+            {
+                question: "Как вы проверяете безопасность ссылки перед переходом?",
+                options: [
+                    "Навожу курсор на ссылку, чтобы увидеть настоящий URL",
+                    "Копирую ссылку и проверяю в поисковике",
+                    "Перехожу, а потом смотрю адрес",
+                    "Не проверяю, просто перехожу"
+                ],
+                correctIndex: 0,
+                explanation: "Наведение курсора на ссылку позволяет увидеть настоящий URL в строке состояния браузера. Это помогает выявить поддельные ссылки, которые маскируются под настоящие сайты."
+            },
+            {
+                question: "Какие данные вы никогда не публикуете в социальных сетях?",
+                options: [
+                    "Паспортные данные, полный адрес, номер кредитной карты",
+                    "Свой текущий город и местонахождение",
+                    "Номер телефона и email",
+                    "Делитесь всем, что считаете интересным"
+                ],
+                correctIndex: 0,
+                explanation: "Конфиденциальная личная информация (паспорт, банковские реквизиты) никогда не должна публиковаться в соцсетях. Этой информацией могут воспользоваться мошенники для кражи личности или финансовых махинаций."
+            }
+        ];
+
+        // Переменные для отслеживания состояния
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let score = 0;
+
+        // Элементы DOM
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const resourcesScreen = document.getElementById('resources-screen');
+        const questionContainer = document.getElementById('question-container');
+        const progressBar = document.getElementById('progress');
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const startBtn = document.getElementById('start-btn');
+        const resourcesBtn = document.getElementById('resources-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const scoreElement = document.getElementById('score');
+        const totalElement = document.getElementById('total');
+
+        // Инициализация теста
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', nextQuestion);
+        prevBtn.addEventListener('click', prevQuestion);
+        resourcesBtn.addEventListener('click', showResources);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Загрузка PDF-файлов
+        document.getElementById('download-passwords').addEventListener('click', function(e) {
+            e.preventDefault();
+            generatePasswordPDF();
+        });
+        
+        document.getElementById('download-social').addEventListener('click', function(e) {
+            e.preventDefault();
+            generateSocialPDF();
+        });
+        
+        document.getElementById('download-phishing').addEventListener('click', function(e) {
+            e.preventDefault();
+            generatePhishingPDF();
+        });
+
+        document.getElementById('download-all').addEventListener('click', function(e) {
+            e.preventDefault();
+            generateAllPDFs();
+        });
+
+        function generatePasswordPDF() {
+            const loading = document.getElementById('loading-passwords');
+            loading.style.display = 'block';
+            
+            setTimeout(() => {
+                const doc = new jsPDF();
+                
+                // Добавляем поддержку кириллицы
+                doc.addFont('https://cdn.jsdelivr.net/npm/roboto-font@0.1.0/fonts/Roboto/roboto-regular-webfont.ttf', 'Roboto', 'normal');
+                doc.addFont('https://cdn.jsdelivr.net/npm/roboto-font@0.1.0/fonts/Roboto/roboto-bold-webfont.ttf', 'Roboto', 'bold');
+                doc.setFont('Roboto');
+                
+                // Заголовок
+                doc.setFontSize(22);
+                doc.setTextColor(40, 40, 150);
+                doc.text("Памятка: Защита паролей", 105, 20, { align: 'center' });
+                
+                // Подзаголовок
+                doc.setFontSize(16);
+                doc.setTextColor(0, 0, 0);
+                doc.text("Как создать надежный пароль", 20, 40);
+                
+                // Содержимое
+                doc.setFontSize(12);
+                const passwordTips = [
+                    "• Используйте не менее 12-14 символов в пароле",
+                    "• Комбинируйте заглавные и строчные буквы, цифры и специальные символы",
+                    "• Не используйте личную информацию (имена, даты рождения, клички животных)",
+                    "• Избегайте распространенных последовательностей (qwerty, 123456, password)",
+                    "• Используйте мнемонические фразы: 'ВКрасномДоме2023!'",
+                    "• Для важных аккаунтов используйте пароли длиной 16+ символов",
+                    "• Никогда не используйте один и тот же пароль для разных сервисов"
+                ];
+                
+                let y = 50;
+                passwordTips.forEach(tip => {
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    doc.text(tip, 20, y);
+                    y += 8;
+                });
+                
+                // Второй раздел
+                y += 10;
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+                doc.setFontSize(16);
+                doc.text("Советы по управлению паролями", 20, y);
+                
+                doc.setFontSize(12);
+                y += 10;
+                const managementTips = [
+                    "• Используйте менеджер паролей (LastPass, Bitwarden, KeePass)",
+                    "• Включите двухфакторную аутентификацию для всех важных сервисов",
+                    "• Регулярно (раз в 3-6 месяцев) меняйте пароли к важным аккаунтам",
+                    "• Никогда не сохраняйте пароли в браузере на общественных устройствах",
+                    "• Используйте аппаратные ключи безопасности для особо важных аккаунтов",
+                    "• Проверяйте свои пароли на утечки с помощью сервиса haveibeenpwned.com",
+                    "• Не передавайте свои пароли другим людям, даже близким"
+                ];
+                
+                managementTips.forEach(tip => {
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    doc.text(tip, 20, y);
+                    y += 8;
+                });
+                
+                // Третий раздел
+                y += 10;
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+                
+                doc.setFontSize(16);
+                doc.text("Что делать при утечке пароля", 20, y);
+                
+                doc.setFontSize(12);
+                y += 10;
+                const leakTips = [
+                    "• Немедленно смените пароль на скомпрометированном аккаунте",
+                    "• Проверьте, не используете ли вы этот пароль где-либо еще",
+                    "• Включите двухфакторную аутентификацию, если еще не сделали этого",
+                    "• Проверьте настройки безопасности аккаунта на наличие подозрительных изменений",
+                    "• Предупредите контакты о возможном взломе вашего аккаунта",
+                    "• Для финансовых аккаунтов свяжитесь с банком для дополнительной проверки"
+                ];
+                
+                leakTips.forEach(tip => {
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    doc.text(tip, 20, y);
+                    y += 8;
+                });
+                
+                // Футер
+                doc.setFontSize(10);
+                doc.setTextColor(100, 100, 100);
+                
+                doc.save('Памятка_Защита_паролей.pdf');
+                loading.style.display = 'none';
+            }, 500);
+        }
+
+        function generateSocialPDF() {
+            const loading = document.getElementById('loading-social');
+            loading.style.display = 'block';
+            
+            setTimeout(() => {
+                const doc = new jsPDF();
+                
+                // Добавляем поддержку кириллицы
+                doc.addFont('https://cdn.jsdelivr.net/npm/roboto-font@0.1.0/fonts/Roboto/roboto-regular-webfont.ttf', 'Roboto', 'normal');
+                doc.addFont('https://cdn.jsdelivr.net/npm/roboto-font@0.1.0/fonts/Roboto/roboto-bold-webfont.ttf', 'Roboto', 'bold');
+                doc.setFont('Roboto');
+                
+                // Заголовок
+                doc.setFontSize(22);
+                doc.setTextColor(40, 40, 150);
+                doc.text("Чек-лист: Безопасность в соцсетях", 105, 20, { align: 'center' });
+                
+                // Подзаголовок
+                doc.setFontSize(16);
+                doc.setTextColor(0, 0, 0);
+                doc.text("Настройки приватности", 20, 40);
+                
+                // Содержимое
+                doc.setFontSize(12);
+                const privacyTips = [
+                    "• Ограничьте видимость профиля только друзьям",
+                    "• Отключите индексирование вашего профиля поисковыми системами",
+                    "• Ограничьте возможность тегирования вас на фотографиях без вашего разрешения",
+                    "• Запретите отображение вашего профиля в рекомендациях",
+                    "• Регулярно проверяйте и обновляйте настройки конфиденциальности",
+                    "• Ограничьте видимость ваших прошлых публикаций",
+                    "• Отключите определение местоположения для соцсетей"
+                ];
+                
+                let y = 50;
+                privacyTips.forEach(tip => {
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    doc.text(tip, 20, y);
+                    y += 8;
+                });
+                
+                // Второй раздел
+                y += 10;
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+                doc.setFontSize(16);
+                doc.text("Что никогда не стоит публиковать", 20, y);
+                
+                doc.setFontSize(12);
+                y += 10;
+                const contentTips = [
+                    "• Личные данные: полный адрес, номер паспорта, данные кредитных карт",
+                    "• Информацию о текущем местоположении в реальном времени",
+                    "• Фотографии документов, билетов, посадочных талонов",
+                    "• Информацию о графике работы и отпусках",
+                    "• Компрометирующие фотографии себя и друзей",
+                    "• Информацию о детях (школа, расписание, кружки)",
+                    "• Фотографии дорогих покупок и имущества"
+                ];
+                
+                contentTips.forEach(tip => {
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    doc.text(tip, 20, y);
+                    y += 8;
+                });
+                
+                // Третий раздел
+                y += 10;
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+                
+                doc.setFontSize(16);
+                doc.text("Защита от мошенников и взломов", 20, y);
+                
+                doc.setFontSize(12);
+                y += 10;
+                const securityTips = [
+                    "• Никогда не переходите по подозрительным ссылкам",
+                    "• Не участвуйте в викторинах и опросах, раскрывающих личную информацию",
+                    "• Внимательно проверяйте запросы на добавление в друзья от незнакомцев",
+                    "• Регулярно проверяйте активность вашего аккаунта и историю входов",
+                    "• Используйте сложные уникальные пароли и двухфакторную аутентификацию",
+                    "• Не подключайтесь к соцсетям через общественный Wi-Fi без VPN",
+                    "• Будьте осторожны с приложениями, запрашивающими доступ к вашему аккаунту"
+                ];
+                
+                securityTips.forEach(tip => {
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    doc.text(tip, 20, y);
+                    y += 8;
+                });
+                
+                // Футер
+                doc.setFontSize(10);
+                doc.setTextColor(100, 100, 100);
+                               
+                doc.save('Чек-лист_Безопасность_в_соцсетях.pdf');
+                loading.style.display = 'none';
+            }, 500);
+        }
+
+        function generatePhishingPDF() {
+            const loading = document.getElementById('loading-phishing');
+            loading.style.display = 'block';
+            
+            setTimeout(() => {
+                const doc = new jsPDF();
+                
+                // Добавляем поддержку кириллицы
+                doc.addFont('https://cdn.jsdelivr.net/npm/roboto-font@0.1.0/fonts/Roboto/roboto-regular-webfont.ttf', 'Roboto', 'normal');
+                doc.addFont('https://cdn.jsdelivr.net/npm/roboto-font@0.1.0/fonts/Roboto/roboto-bold-webfont.ttf', 'Roboto', 'bold');
+                doc.setFont('Roboto');
+                
+                // Заголовок
+                doc.setFontSize(22);
+                doc.setTextColor(40, 40, 150);
+                doc.text("Памятка: Противодействие фишингу", 105, 20, { align: 'center' });
+                
+                // Подзаголовок
+                doc.setFontSize(16);
+                doc.setTextColor(0, 0, 0);
+                doc.text("Как распознать фишинговое письмо", 20, 40);
+                
+                // Содержимое
+                doc.setFontSize(12);
+                const recognitionTips = [
+                    "• Проверяйте адрес отправителя (часто отличается от официального)",
+                    "• Обращайте внимание на ошибки в тексте и форматировании",
+                    "• Наведите курсор на ссылку, чтобы увидеть настоящий URL",
+                    "• Остерегайтесь писем, создающих ощущение срочности или угрозы",
+                    "• Фишинговые письма часто содержат требования немедленных действий",
+                    "• Официальные организации редко запрашивают конфиденциальные данные по email",
+                    "• Подозрительные вложения - красный флаг"
+                ];
+                
+                let y = 50;
+                recognitionTips.forEach(tip => {
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    doc.text(tip, 20, y);
+                    y += 8;
+                });
+                
+                // Второй раздел
+                y += 10;
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+                doc.setFontSize(16);
+                doc.text("Что делать при получении подозрительного письма", 20, y);
+                
+                doc.setFontSize(12);
+                y += 10;
+                const actionTips = [
+                    "• Не переходите по ссылкам и не скачивайте вложения",
+                    "• Не отвечайте на письмо и не звоните по указанным номерам",
+                    "• Сообщите о фишинге в техническую поддержку сервиса",
+                    "• Если уже перешли по ссылке, немедленно смените пароли",
+                    "• Проверьте историю операций в финансовых сервисах",
+                    "• Включите двухфакторную аутентификацию для дополнительной защиты",
+                    "• Отсканируйте устройство антивирусом, если скачали вложение"
+                ];
+                
+                actionTips.forEach(tip => {
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    doc.text(tip, 20, y);
+                    y += 8;
+                });
+                
+                // Третий раздел
+                y += 10;
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+                
+                doc.setFontSize(16);
+                doc.text("Защита от фишинга и мошенничества", 20, y);
+                
+                doc.setFontSize(12);
+                y += 10;
+                const protectionTips = [
+                    "• Внимательно проверяйте адрес сайта (https:// и правильное доменное имя)",
+                    "• Используйте антивирусное ПО с функцией антифишинга",
+                    "• Включайте двухфакторную аутентификацию везде, где это возможно",
+                    "• Регулярно обновляйте браузер и операционную систему",
+                    "• Используйте менеджер паролей",
+                    "• Обучайтесь и оставайтесь в курсе новых фишинговых схем",
+                    "• Установите расширения для браузера, блокирующие фишинговые сайты"
+                ];
+                
+                protectionTips.forEach(tip => {
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    doc.text(tip, 20, y);
+                    y += 8;
+                });
+                
+                // Футер
+                doc.setFontSize(10);
+                doc.setTextColor(100, 100, 100);
+                                
+                doc.save('Памятка_Противодействие_фишингу.pdf');
+                loading.style.display = 'none';
+            }, 500);
+        }
+
+        function generateAllPDFs() {
+            const loading = document.getElementById('loading-all');
+            loading.style.display = 'block';
+            
+            setTimeout(() => {
+                generatePasswordPDF();
+                setTimeout(() => {
+                    generateSocialPDF();
+                    setTimeout(() => {
+                        generatePhishingPDF();
+                        loading.style.display = 'none';
+                    }, 1000);
+                }, 1000);
+            }, 500);
+        }
+
+        function startQuiz() {
+            startScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+            currentQuestion = 0;
+            userAnswers = [];
+            showQuestion();
+            updateProgress();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            questionContainer.innerHTML = `
+                <div class="question">
+                    <h3>Вопрос ${currentQuestion + 1} из ${questions.length}</h3>
+                    <p>${question.question}</p>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option ${userAnswers[currentQuestion] === index ? 'selected' : ''}" data-index="${index}">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            // Добавляем обработчики для вариантов ответа
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    userAnswers[currentQuestion] = parseInt(this.getAttribute('data-index'));
+                    document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+
+            // Обновляем состояние кнопок
+            prevBtn.style.display = currentQuestion === 0 ? 'none' : 'block';
+            nextBtn.textContent = currentQuestion === questions.length - 1 ? 'Завершить тест' : 'Далее';
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestion] === undefined) {
+                alert('Пожалуйста, выберите ответ');
+                return;
+            }
+
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            } else {
+                showResults();
+            }
+            updateProgress();
+        }
+
+        function prevQuestion() {
+            currentQuestion--;
+            showQuestion();
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function showResults() {
+            quizScreen.style.display = 'none';
+            resultsScreen.style.display = 'block';
+
+            // Вычисляем результаты
+            score = 0;
+            let resultsHTML = '';
+            
+            questions.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === question.correctIndex;
+                
+                if (isCorrect) score++;
+                
+                resultsHTML += `
+                    <div class="result-item ${isCorrect ? 'correct' : 'incorrect'}">
+                        <p><strong>Вопрос ${index + 1}:</strong> ${question.question}</p>
+                        <p>Ваш ответ: ${question.options[userAnswer]}</p>
+                        ${!isCorrect ? `<p>Правильный ответ: ${question.options[question.correctIndex]}</p>` : ''}
+                        <div class="explanation">
+                            <strong>Пояснение:</strong> ${question.explanation}
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('results-container').innerHTML = resultsHTML;
+            scoreElement.textContent = score;
+            totalElement.textContent = questions.length;
+        }
+
+        function showResources() {
+            resultsScreen.style.display = 'none';
+            resourcesScreen.style.display = 'block';
+        }
+
+        function restartQuiz() {
+            resourcesScreen.style.display = 'none';
+            startScreen.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
